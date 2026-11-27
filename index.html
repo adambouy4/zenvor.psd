@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0c0d0c">
+  <meta name="description" content="Zenvor creates custom YouTube thumbnails designed to stop the scroll and make every idea stand out.">
+  <title>Zenvor — YouTube Thumbnail Designer</title>
+  <style>
+    :root {
+      --ink: #11120f;
+      --paper: #f1f0ea;
+      --lime: #d8ff43;
+      --violet: #7d72ff;
+      --orange: #ff7043;
+      --line: rgba(17, 18, 15, .16);
+      --gutter: clamp(20px, 4vw, 64px);
+      --max: 1440px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.menu-open { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    img { display: block; max-width: 100%; }
+    ::selection { background: var(--lime); color: var(--ink); }
+
+    .shell { width: min(100% - var(--gutter) * 2, var(--max)); margin-inline: auto; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nav {
+      position: absolute;
+      z-index: 30;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: var(--gutter);
+      color: #fff;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 900; letter-spacing: .14em; }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 13px;
+      letter-spacing: 0;
+      transform: rotate(-8deg);
+    }
+    .nav-links { display: flex; align-items: center; gap: clamp(20px, 2.5vw, 38px); }
+    .nav-links a { position: relative; font-size: 12px; font-weight: 700; }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: -6px;
+      left: 0;
+      height: 1px;
+      background: var(--lime);
+      transform: scaleX(0);
+      transition: transform .2s;
+    }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .nav-cta i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 16px var(--lime); }
+    .menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: transparent; }
+
+    .hero {
+      min-height: 760px;
+      height: min(900px, 100svh);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background: var(--ink);
+      color: #fff;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 52vw;
+      height: 52vw;
+      right: -14vw;
+      bottom: -31vw;
+      border: 1px solid rgba(216,255,67,.18);
+      border-radius: 50%;
+      box-shadow: 0 0 0 85px rgba(216,255,67,.025), 0 0 0 170px rgba(216,255,67,.018);
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      align-items: end;
+      gap: 30px;
+      padding-bottom: clamp(42px, 7vh, 82px);
+    }
+    .hero-copy { max-width: 920px; }
+    .hero .eyebrow { color: var(--lime); }
+    .hero h1 {
+      margin: 26px 0 34px;
+      font-size: clamp(76px, 10.5vw, 158px);
+      line-height: .82;
+      letter-spacing: -.085em;
+      font-weight: 800;
+    }
+    .hero h1 span { display: block; }
+    .hero h1 em {
+      display: inline-block;
+      color: var(--lime);
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+    }
+    .hero-bottom { display: flex; align-items: center; gap: 28px; }
+    .hero-bottom p { max-width: 390px; margin: 0; color: rgba(255,255,255,.68); font-size: 14px; line-height: 1.7; }
+    .hero-button {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      padding: 16px 18px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      transition: transform .2s, background .2s;
+    }
+    .hero-button:hover { transform: translateY(-3px); background: #fff; }
+    .hero-stack {
+      position: relative;
+      min-height: 380px;
+    }
+    .hero-thumb {
+      position: absolute;
+      width: 78%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 7px solid #242520;
+      border-radius: 4px;
+      box-shadow: 0 28px 70px rgba(0,0,0,.38);
+    }
+    .hero-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-thumb.one { z-index: 3; right: 0; top: 16px; transform: rotate(5deg); }
+    .hero-thumb.two { z-index: 2; left: 0; bottom: 18px; transform: rotate(-7deg); }
+    .hero-thumb.three { z-index: 1; right: -44px; bottom: -62px; transform: rotate(10deg); }
+
+    .ticker {
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: var(--lime);
+      color: var(--ink);
+    }
+    .ticker-track { width: max-content; display: flex; align-items: center; gap: 24px; padding: 13px 0; animation: ticker 18s linear infinite; }
+    .ticker-track span { font-size: 11px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+    .ticker-track b { font-size: 15px; }
+
+    .section { padding-block: clamp(82px, 11vw, 150px); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 42px; }
+    .section-title { margin: 12px 0 0; font-size: clamp(48px, 7vw, 92px); line-height: .9; letter-spacing: -.075em; }
+    .section-title em { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+    .section-index { color: #77796f; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+
+    .work-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 18px; }
+    .project { min-width: 0; }
+    .project-image {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #ddd;
+      box-shadow: 0 14px 34px rgba(17,18,15,.16);
+      cursor: pointer;
+      transition: box-shadow .3s ease, transform .3s ease;
+    }
+    .project-image img { width: 100%; height: 100%; object-fit: cover; animation: thumbnail-drift 10s ease-in-out infinite alternate; }
+    .project:nth-child(2n) .project-image img { animation-delay: -3s; }
+    .project:nth-child(3n) .project-image img { animation-delay: -6s; }
+    .project:hover .project-image { transform: translateY(-4px); box-shadow: 0 22px 48px rgba(17,18,15,.24); }
+    .project:hover .project-image img { animation-play-state: paused; filter: contrast(1.03); }
+    .project-number {
+      position: absolute;
+      z-index: 2;
+      top: 12px;
+      left: 12px;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 900;
+      opacity: 0;
+      transform: translateY(-5px);
+      transition: .25s;
+    }
+    .project:hover .project-number { opacity: 1; transform: none; }
+    .project-meta { display: flex; align-items: start; justify-content: space-between; gap: 14px; padding-top: 14px; }
+    .project-meta h3 { margin: 0; font-size: 17px; letter-spacing: -.03em; }
+    .project-meta p { margin: 5px 0 0; color: #77796f; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+    .project-open {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .project:hover .project-open { border-color: var(--ink); background: var(--ink); color: #fff; transform: rotate(45deg); }
+
+    .about { background: var(--ink); color: #fff; }
+    .about-grid { display: grid; grid-template-columns: .72fr 1.28fr; gap: 8vw; align-items: start; }
+    .about-side { position: sticky; top: 40px; }
+    .about-side .eyebrow { color: var(--lime); }
+    .orbit {
+      width: min(300px, 80%);
+      aspect-ratio: 1;
+      position: relative;
+      display: grid;
+      place-items: center;
+      margin-top: 48px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 50%;
+    }
+    .orbit::before, .orbit::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; inset: 13%; }
+    .orbit::after { inset: 30%; background: var(--lime); border: 0; }
+    .orbit span { z-index: 2; color: var(--ink); font-family: Georgia, serif; font-size: 54px; }
+    .about-lead { margin: 0; font-size: clamp(38px, 5.7vw, 78px); line-height: 1.02; letter-spacing: -.065em; }
+    .about-lead em { color: var(--lime); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+    .about-detail { max-width: 600px; margin: 34px 0 0; color: rgba(255,255,255,.62); font-size: 15px; line-height: 1.85; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 56px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.14); }
+    .stats strong { display: block; color: var(--lime); font-family: Georgia, serif; font-size: clamp(34px, 4vw, 52px); font-weight: 400; }
+    .stats span { display: block; margin-top: 8px; color: rgba(255,255,255,.5); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+
+    .faq-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 8vw; }
+    .faq-list { border-top: 1px solid var(--line); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; list-style: none; cursor: pointer; font-size: 16px; font-weight: 800; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary span { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; transition: transform .2s; }
+    .faq-item[open] summary span { transform: rotate(45deg); background: var(--lime); }
+    .faq-item p { max-width: 590px; margin: -3px 40px 24px 0; color: #62645b; font-size: 13px; line-height: 1.8; }
+
+    .contact { background: var(--violet); color: #fff; }
+    .contact-layout { display: grid; grid-template-columns: 1fr .82fr; gap: 7vw; align-items: end; }
+    .contact .eyebrow { color: var(--lime); }
+    .contact h2 { margin: 24px 0 30px; font-size: clamp(58px, 8vw, 112px); line-height: .86; letter-spacing: -.08em; }
+    .contact h2 em { color: var(--lime); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+    .contact-copy > p { max-width: 470px; color: rgba(255,255,255,.72); font-size: 14px; line-height: 1.8; }
+    .brief-form { display: grid; gap: 13px; padding: clamp(20px, 3vw, 34px); background: var(--paper); color: var(--ink); }
+    .form-heading { display: flex; justify-content: space-between; margin-bottom: 5px; padding-bottom: 13px; border-bottom: 1px solid var(--line); font-size: 9px; font-weight: 900; letter-spacing: .12em; }
+    .brief-form label { display: grid; gap: 7px; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; }
+    .brief-form input, .brief-form select, .brief-form textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 0;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      padding: 12px;
+      font-size: 12px;
+      text-transform: none;
+    }
+    .brief-form textarea { resize: vertical; }
+    .brief-form input:focus, .brief-form select:focus, .brief-form textarea:focus { border-color: var(--violet); box-shadow: 0 0 0 2px rgba(125,114,255,.18); }
+    .form-submit { display: flex; justify-content: space-between; padding: 15px; border: 0; background: var(--ink); color: #fff; font-size: 11px; font-weight: 900; cursor: pointer; }
+    .form-submit:hover { background: var(--lime); color: var(--ink); }
+
+    .footer { padding-block: 24px; background: var(--ink); color: #fff; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .footer-social { display: flex; gap: 18px; }
+    .footer-social a:hover { color: var(--lime); }
+
+    .dialog { width: min(760px, calc(100% - 32px)); max-height: 90vh; padding: 0; border: 0; background: var(--paper); color: var(--ink); }
+    .dialog::backdrop { background: rgba(17,18,15,.82); backdrop-filter: blur(8px); }
+    .dialog-inner { display: grid; grid-template-columns: 1fr 1fr; }
+    .dialog-image { width: 100%; height: 100%; min-height: 390px; object-fit: cover; }
+    .dialog-copy { display: flex; flex-direction: column; padding: 38px; }
+    .dialog-close { align-self: flex-end; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; }
+    .dialog-copy h2 { margin: auto 0 10px; font-size: 42px; letter-spacing: -.06em; }
+    .dialog-category { color: #77796f; font-size: 10px; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+    .dialog-description { color: #62645b; font-size: 13px; line-height: 1.7; }
+
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+    .reveal.visible { opacity: 1; transform: none; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+    @keyframes thumbnail-drift {
+      from { transform: scale(1) translateX(0); }
+      to { transform: scale(1.08) translateX(-1%); }
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-stack { display: none; }
+      .hero h1 { font-size: clamp(72px, 15vw, 130px); }
+      .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-side { position: relative; }
+      .orbit { display: none; }
+      .faq-layout { grid-template-columns: 1fr; }
+      .contact-layout { grid-template-columns: 1fr; }
+      .contact h2 { font-size: clamp(64px, 13vw, 100px); }
+    }
+    @media (max-width: 700px) {
+      :root { --gutter: 20px; }
+      .nav { height: 72px; }
+      .nav-cta { display: none; }
+      .menu-toggle { display: grid; place-items: center; position: relative; z-index: 32; }
+      .menu-toggle::before, .menu-toggle::after { content: ""; position: absolute; width: 16px; height: 1px; background: #fff; transition: transform .2s; }
+      .menu-toggle::before { transform: translateY(-3px); }
+      .menu-toggle::after { transform: translateY(3px); }
+      .menu-toggle[aria-expanded="true"]::before { transform: rotate(45deg); }
+      .menu-toggle[aria-expanded="true"]::after { transform: rotate(-45deg); }
+      .nav-links {
+        position: fixed;
+        inset: 0;
+        z-index: 31;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 28px;
+        background: var(--ink);
+        opacity: 0;
+        visibility: hidden;
+        transition: .25s;
+      }
+      .nav-links.open { opacity: 1; visibility: visible; }
+      .nav-links a { font-size: 36px; letter-spacing: -.04em; }
+      .hero { min-height: 680px; height: 100svh; }
+      .hero h1 { font-size: clamp(66px, 20vw, 100px); margin-bottom: 26px; }
+      .hero-bottom { align-items: flex-start; flex-direction: column; gap: 20px; }
+      .hero-bottom p { max-width: 300px; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .work-grid { grid-template-columns: 1fr; }
+      .work-grid { gap: 28px 12px; }
+      .project-meta h3 { font-size: 15px; }
+      .stats { gap: 8px; }
+      .stats strong { font-size: 32px; }
+      .stats span { font-size: 8px; }
+      .faq-layout { gap: 36px; }
+      .dialog-inner { grid-template-columns: 1fr; }
+      .dialog-image { min-height: 240px; max-height: 280px; }
+      .dialog-copy { min-height: 280px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Zenvor home"><span class="brand-mark">Z</span><span>ZENVOR</span></a>
+    <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+      <a href="#work">Work</a>
+      <a href="#approach">Approach</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="nav-cta" href="#contact"><i></i> Available for projects</a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-controls="nav-links" aria-expanded="false"></button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">YouTube thumbnail designer</p>
+          <h1><span>Make them</span><span><em>look twice.</em></span></h1>
+          <div class="hero-bottom">
+            <p>Custom thumbnails with one clear idea, a strong visual hook, and a style built around your channel.</p>
+            <a class="hero-button" href="#work"><span>View selected work</span><span>↘</span></a>
+          </div>
+        </div>
+        <div class="hero-stack" aria-hidden="true">
+          <div class="hero-thumb one"><img src="work1.png" alt=""></div>
+          <div class="hero-thumb two"><img src="work3.png" alt=""></div>
+          <div class="hero-thumb three"><img src="work5.png" alt=""></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>Scroll-stopping ideas</span><b>✦</b><span>Built for YouTube</span><b>✦</b><span>Clear visual direction</span><b>✦</b><span>Fast, focused, original</span><b>✦</b>
+        <span>Scroll-stopping ideas</span><b>✦</b><span>Built for YouTube</span><b>✦</b><span>Clear visual direction</span><b>✦</b><span>Fast, focused, original</span><b>✦</b>
+      </div>
+    </div>
+
+    <section class="section" id="work">
+      <div class="shell">
+        <div class="section-head reveal">
+          <div><p class="eyebrow">Selected work</p><h2 class="section-title">Built for the <em>click.</em></h2></div>
+          <span class="section-index">2025—2026 / 07 projects</span>
+        </div>
+        <div class="work-grid">
+          <article class="project reveal" data-project="p1">
+            <div class="project-image"><span class="project-number">01</span><img src="work1.png" alt="Crocodile Slide YouTube thumbnail"></div>
+            <div class="project-meta"><div><h3>Crocodile Slide</h3><p>Concept / Adventure</p></div><button class="project-open" type="button" aria-label="View Crocodile Slide">↗</button></div>
+          </article>
+          <article class="project reveal" data-project="p2">
+            <div class="project-image"><span class="project-number">02</span><img src="work2.png" alt="Parkour Slide YouTube thumbnail"></div>
+            <div class="project-meta"><div><h3>Parkour Slide</h3><p>Concept / Entertainment</p></div><button class="project-open" type="button" aria-label="View Parkour Slide">↗</button></div>
+          </article>
+          <article class="project reveal" data-project="p3">
+            <div class="project-image"><span class="project-number">03</span><img src="work3.png" alt="Farmer Life YouTube thumbnail"></div>
+            <div class="project-meta"><div><h3>Farmer Life</h3><p>Story / Lifestyle</p></div><button class="project-open" type="button" aria-label="View Farmer Life">↗</button></div>
+          </article>
+          <article class="project reveal" data-project="p4">
+            <div class="project-image"><span class="project-number">04</span><img src="work4.png" alt="Mechanic Garage YouTube thumbnail"></div>
+            <div class="project-meta"><div><h3>Mechanic Garage</h3><p>Concept / Automotive</p></div><button class="project-open" type="button" aria-label="View Mechanic Garage">↗</button></div>
+          </article>
+          <article class="project reveal" data-project="p5">
+            <div class="project-image"><span class="project-number">05</span><img src="work5.png" alt="TikTok Course YouTube thumbnail"></div>
+            <div class="project-meta"><div><h3>TikTok Course</h3><p>Education / Digital</p></div><button class="project-open" type="button" aria-label="View TikTok Course">↗</button></div>
+          </article>
+          <article class="project reveal" data-project="p6">
+            <div class="project-image"><span class="project-number">06</span><img src="work6.jpg" alt="YouTube video thumbnail concept"></div>
+            <div class="project-meta"><div><h3>Channel Concept</h3><p>Custom / Digital</p></div><button class="project-open" type="button" aria-label="View Channel Concept">↗</button></div>
+          </article>
+          <article class="project reveal" data-project="p7">
+            <div class="project-image"><span class="project-number">07</span><img src="work7.png" alt="Visual concept thumbnail"></div>
+            <div class="project-meta"><div><h3>Visual Concept</h3><p>Custom / Digital</p></div><button class="project-open" type="button" aria-label="View Visual Concept">↗</button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about" id="approach">
+      <div class="shell about-grid">
+        <div class="about-side reveal"><p class="eyebrow">The approach</p><div class="orbit" aria-hidden="true"><span>Z</span></div></div>
+        <div>
+          <h2 class="about-lead reveal">One message.<br>One strong <em>visual.</em></h2>
+          <p class="about-detail reveal">I turn a video idea into a focused visual people understand in one glance. Every thumbnail starts with the audience, the tension in the topic, and the single hook that deserves to lead.</p>
+          <div class="stats reveal">
+            <div><strong>1</strong><span>Clear idea</span></div>
+            <div><strong>16:9</strong><span>Native format</span></div>
+            <div><strong>∞</strong><span>Creative options</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="shell faq-layout">
+        <div class="reveal"><p class="eyebrow">Good to know</p><h2 class="section-title">Before we<br><em>begin.</em></h2></div>
+        <div class="faq-list">
+          <details class="faq-item reveal"><summary>What do you need to get started? <span>+</span></summary><p>Share your video topic or working title, a little about your audience, and any references or channel links you have. A short brief is enough.</p></details>
+          <details class="faq-item reveal"><summary>Can I share a style or reference? <span>+</span></summary><p>Absolutely. Send examples you like, your channel link, preferred colors, or a rough direction. The goal is a result that feels original and still fits you.</p></details>
+          <details class="faq-item reveal"><summary>How does the process work? <span>+</span></summary><p>We agree on the idea and scope, then I develop a focused visual direction and deliver a ready-to-upload 16:9 thumbnail.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <div class="shell contact-layout">
+        <div class="contact-copy reveal">
+          <p class="eyebrow">Have a video in mind?</p>
+          <h2>Let’s make it<br><em>stand out.</em></h2>
+          <p>Send a short brief and it will open directly in WhatsApp, ready for you to review and send.</p>
+        </div>
+        <form class="brief-form reveal" id="brief-form">
+          <div class="form-heading"><span>START A PROJECT</span><span>01 — 03</span></div>
+          <label>Your name<input name="name" autocomplete="name" placeholder="How should I address you?" required></label>
+          <label>What are you working on?<input name="topic" placeholder="Video topic or working title" required></label>
+          <label>Anything else? (optional)<textarea name="details" rows="3" placeholder="Channel link, references, style, or deadline"></textarea></label>
+          <button class="form-submit" type="submit"><span>Continue to WhatsApp</span><span>↗</span></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <span>© <span id="year">2026</span> Zenvor / Morocco</span>
+      <div class="footer-social"><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="#top">Back to top ↑</a></div>
+    </div>
+  </footer>
+
+  <dialog class="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <img class="dialog-image" src="" alt="">
+      <div class="dialog-copy">
+        <button class="dialog-close" type="button" aria-label="Close">×</button>
+        <h2 id="dialog-title"></h2>
+        <div class="dialog-category"></div>
+        <p class="dialog-description"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const projects = {
+        p1: ["Crocodile Slide", "Concept / Adventure", "work1.png", "A high-energy adventure concept built around curiosity, motion, and a single playful threat."],
+        p2: ["Parkour Slide", "Concept / Entertainment", "work2.png", "An energetic parkour concept using action, scale, and immediate visual tension."],
+        p3: ["Farmer Life", "Story / Lifestyle", "work3.png", "A warm lifestyle composition that makes the story and setting clear at first glance."],
+        p4: ["Mechanic Garage", "Concept / Automotive", "work4.png", "A detailed garage scene focused on hands-on expertise and mechanical storytelling."],
+        p5: ["TikTok Course", "Education / Digital", "work5.png", "A direct educational thumbnail designed to communicate value before the viewer reads the title."],
+        p6: ["Channel Concept", "Custom / Digital", "work6.jpg", "A polished custom concept with a clear focal point and a strong channel-ready visual identity."],
+        p7: ["Visual Concept", "Custom / Digital", "work7.png", "A custom visual concept from the selected portfolio work."]
+      };
+
+      const menu = document.querySelector(".menu-toggle");
+      const nav = document.querySelector(".nav-links");
+      menu.addEventListener("click", () => {
+        const open = menu.getAttribute("aria-expanded") !== "true";
+        menu.setAttribute("aria-expanded", String(open));
+        menu.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        nav.classList.toggle("open", open);
+        document.body.classList.toggle("menu-open", open);
+      });
+      nav.addEventListener("click", () => {
+        menu.setAttribute("aria-expanded", "false");
+        nav.classList.remove("open");
+        document.body.classList.remove("menu-open");
+      });
+
+      const dialog = document.querySelector(".dialog");
+      document.querySelectorAll(".project").forEach((card) => {
+        card.addEventListener("click", () => {
+          const project = projects[card.dataset.project];
+          if (!project) return;
+          dialog.querySelector(".dialog-image").src = project[2];
+          dialog.querySelector(".dialog-image").alt = project[0];
+          dialog.querySelector("#dialog-title").textContent = project[0];
+          dialog.querySelector(".dialog-category").textContent = project[1];
+          dialog.querySelector(".dialog-description").textContent = project[3];
+          dialog.showModal();
+        });
+      });
+      dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+
+    })();
+
+    (() => {
+      document.querySelector("#year").textContent = new Date().getFullYear();
+      const form = document.querySelector("#brief-form");
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const details = String(data.get("details") || "").trim();
+        const message = [
+          "Hello, I'm interested in a thumbnail design.",
+          `Name: ${String(data.get("name")).trim()}`,
+          `Video topic: ${String(data.get("topic")).trim()}`,
+          details ? `More details: ${details}` : ""
+        ].filter(Boolean).join("\n");
+        window.open(`https://wa.me/212715506582?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+      });
+
+      const observer = "IntersectionObserver" in window
+        ? new IntersectionObserver((entries, instance) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                instance.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12 })
+        : null;
+      document.querySelectorAll(".reveal").forEach((element) => {
+        if (observer) observer.observe(element);
+        else element.classList.add("visible");
+      });
+    })();
+  </script>
+</body>
+</html>
