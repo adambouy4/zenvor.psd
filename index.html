@@ -80,7 +80,9 @@
       font-size: 13px;
       letter-spacing: 0;
       transform: rotate(-8deg);
+      transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease;
     }
+    .brand:hover .brand-mark { transform: rotate(4deg) scale(1.08); box-shadow: 0 0 22px rgba(216,255,67,.28); }
     .nav-links { display: flex; align-items: center; gap: clamp(20px, 2.5vw, 38px); }
     .nav-links a { position: relative; font-size: 12px; font-weight: 700; }
     .nav-links a::after {
@@ -104,7 +106,9 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
+      transition: background .25s ease, border-color .25s ease, transform .25s ease;
     }
+    .nav-cta:hover { transform: translateY(-2px); border-color: var(--lime); background: rgba(216,255,67,.08); }
     .nav-cta i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 16px var(--lime); }
     .menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; background: transparent; }
 
@@ -139,7 +143,7 @@
       gap: 30px;
       padding-bottom: clamp(42px, 7vh, 82px);
     }
-    .hero-copy { max-width: 920px; }
+    .hero-copy { max-width: 920px; animation: hero-enter .9s cubic-bezier(.2,.7,.2,1) both; }
     .hero .eyebrow { color: var(--lime); }
     .hero h1 {
       margin: 26px 0 34px;
@@ -183,7 +187,10 @@
       border: 7px solid #242520;
       border-radius: 4px;
       box-shadow: 0 28px 70px rgba(0,0,0,.38);
+      animation: float 7s ease-in-out infinite;
     }
+    .hero-thumb.two { animation-delay: -2.5s; }
+    .hero-thumb.three { animation-delay: -4.5s; }
     .hero-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .hero-thumb.one { z-index: 3; right: 0; top: 16px; transform: rotate(5deg); }
     .hero-thumb.two { z-index: 2; left: 0; bottom: 18px; transform: rotate(-7deg); }
@@ -217,11 +224,11 @@
       cursor: pointer;
       transition: box-shadow .3s ease, transform .3s ease;
     }
-    .project-image img { width: 100%; height: 100%; object-fit: cover; animation: thumbnail-drift 10s ease-in-out infinite alternate; }
+    .project-image img { width: 100%; height: 100%; object-fit: cover; scale: 1; transition: scale .45s cubic-bezier(.2,.7,.2,1); animation: thumbnail-drift 10s ease-in-out infinite alternate; }
     .project:nth-child(2n) .project-image img { animation-delay: -3s; }
     .project:nth-child(3n) .project-image img { animation-delay: -6s; }
     .project:hover .project-image { transform: translateY(-4px); box-shadow: 0 22px 48px rgba(17,18,15,.24); }
-    .project:hover .project-image img { animation-play-state: paused; filter: contrast(1.03); }
+    .project:hover .project-image img { scale: 1.05; animation-play-state: paused; filter: contrast(1.03); }
     .project-number {
       position: absolute;
       z-index: 2;
@@ -269,9 +276,11 @@
       margin-top: 48px;
       border: 1px solid rgba(255,255,255,.18);
       border-radius: 50%;
+      animation: float 8s ease-in-out infinite;
     }
     .orbit::before, .orbit::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; inset: 13%; }
-    .orbit::after { inset: 30%; background: var(--lime); border: 0; }
+    .orbit::before { animation: orbit-sway 9s ease-in-out infinite alternate; }
+    .orbit::after { inset: 30%; background: var(--lime); border: 0; animation: orbit-sway 6s ease-in-out infinite alternate-reverse; }
     .orbit span { z-index: 2; color: var(--ink); font-family: Georgia, serif; font-size: 54px; }
     .about-lead { margin: 0; font-size: clamp(38px, 5.7vw, 78px); line-height: 1.02; letter-spacing: -.065em; }
     .about-lead em { color: var(--lime); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
@@ -308,10 +317,12 @@
       padding: 12px;
       font-size: 12px;
       text-transform: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
     }
     .brief-form textarea { resize: vertical; }
     .brief-form input:focus, .brief-form select:focus, .brief-form textarea:focus { border-color: var(--violet); box-shadow: 0 0 0 2px rgba(125,114,255,.18); }
-    .form-submit { display: flex; justify-content: space-between; padding: 15px; border: 0; background: var(--ink); color: #fff; font-size: 11px; font-weight: 900; cursor: pointer; }
+    .form-submit { display: flex; justify-content: space-between; padding: 15px; border: 0; background: var(--ink); color: #fff; font-size: 11px; font-weight: 900; cursor: pointer; transition: background .25s ease, color .25s ease, transform .25s ease; }
+    .form-submit:hover { transform: translateY(-2px); }
     .form-submit:hover { background: var(--lime); color: var(--ink); }
 
     .footer { padding-block: 24px; background: var(--ink); color: #fff; }
@@ -331,7 +342,28 @@
 
     .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
     .reveal.visible { opacity: 1; transform: none; }
+    .work-grid .project:nth-child(2) { transition-delay: .08s; }
+    .work-grid .project:nth-child(3) { transition-delay: .16s; }
+    .work-grid .project:nth-child(4) { transition-delay: .24s; }
+    .work-grid .project:nth-child(5) { transition-delay: .08s; }
+    .work-grid .project:nth-child(6) { transition-delay: .16s; }
+    .work-grid .project:nth-child(7) { transition-delay: .24s; }
+    .faq-list .faq-item:nth-child(2) { transition-delay: .08s; }
+    .faq-list .faq-item:nth-child(3) { transition-delay: .16s; }
+    .faq-list .faq-item:nth-child(4) { transition-delay: .24s; }
     @keyframes ticker { to { transform: translateX(-50%); } }
+    @keyframes hero-enter {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -9px; }
+    }
+    @keyframes orbit-sway {
+      from { translate: -3px 0; }
+      to { translate: 3px 0; }
+    }
     @keyframes thumbnail-drift {
       from { transform: scale(1) translateX(0); }
       to { transform: scale(1.08) translateX(-1%); }
@@ -342,6 +374,7 @@
       .hero-stack { display: none; }
       .hero h1 { font-size: clamp(72px, 15vw, 130px); }
       .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-thumb { animation-duration: 9s; }
       .about-grid { grid-template-columns: 1fr; }
       .about-side { position: relative; }
       .orbit { display: none; }
@@ -375,6 +408,7 @@
       .nav-links.open { opacity: 1; visibility: visible; }
       .nav-links a { font-size: 36px; letter-spacing: -.04em; }
       .hero { min-height: 680px; height: 100svh; }
+      .hero-copy { animation-duration: .7s; }
       .hero h1 { font-size: clamp(66px, 20vw, 100px); margin-bottom: 26px; }
       .hero-bottom { align-items: flex-start; flex-direction: column; gap: 20px; }
       .hero-bottom p { max-width: 300px; }
@@ -393,8 +427,10 @@
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
       .reveal { opacity: 1; transform: none; }
+      .hero-copy { animation: none; }
+      .hero-thumb, .orbit, .orbit::before, .orbit::after { animation: none; }
     }
   </style>
 </head>
@@ -440,7 +476,7 @@
       <div class="shell">
         <div class="section-head reveal">
           <div><p class="eyebrow">Selected work</p><h2 class="section-title">Built for the <em>click.</em></h2></div>
-          <span class="section-index">2025—2026 / 07 projects</span>
+          <span class="section-index">2025—2026 / 08 projects</span>
         </div>
         <div class="work-grid">
           <article class="project reveal" data-project="p1">
@@ -470,6 +506,10 @@
           <article class="project reveal" data-project="p7">
             <div class="project-image"><span class="project-number">07</span><img src="work7.png" alt="Visual concept thumbnail"></div>
             <div class="project-meta"><div><h3>Visual Concept</h3><p>Custom / Digital</p></div><button class="project-open" type="button" aria-label="View Visual Concept">↗</button></div>
+          </article>
+          <article class="project reveal" data-project="p8">
+            <div class="project-image"><span class="project-number">08</span><img src="work8.jpg" alt="Egyptian Pharaoh YouTube thumbnail"></div>
+            <div class="project-meta"><div><h3>Egyptian Pharaoh</h3><p>Concept / Historical</p></div><button class="project-open" type="button" aria-label="View Egyptian Pharaoh">↗</button></div>
           </article>
         </div>
       </div>
@@ -547,7 +587,8 @@
         p4: ["Mechanic Garage", "Concept / Automotive", "work4.png", "A detailed garage scene focused on hands-on expertise and mechanical storytelling."],
         p5: ["TikTok Course", "Education / Digital", "work5.png", "A direct educational thumbnail designed to communicate value before the viewer reads the title."],
         p6: ["Channel Concept", "Custom / Digital", "work6.jpg", "A polished custom concept with a clear focal point and a strong channel-ready visual identity."],
-        p7: ["Visual Concept", "Custom / Digital", "work7.png", "A custom visual concept from the selected portfolio work."]
+        p7: ["Visual Concept", "Custom / Digital", "work7.png", "A custom visual concept from the selected portfolio work."],
+        p8: ["Egyptian Pharaoh", "Concept / Historical", "work8.jpg", "A striking ancient Egypt cinematic concept featuring rich historical details, bold Arabic typography, and a dramatic focal point."]
       };
 
       const menu = document.querySelector(".menu-toggle");
